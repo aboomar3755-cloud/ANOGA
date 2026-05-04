@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>For My Love ❤️</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+
+body{
+    overflow:hidden;
+    background:black;
+    color:white;
+}
+
+/* intro */
+#intro{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    z-index:10;
+    cursor:pointer;
+    animation: fadeIn 2s;
+}
+
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* container */
+.container{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    display:none;
+}
+
+/* image */
+.image{
+    width:240px;
+    height:240px;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 0 40px pink;
+    animation: zoom 2s ease;
+}
+.image img{width:100%;}
+
+@keyframes zoom{
+    from{transform:scale(0);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+/* title */
+h1{
+    margin-top:15px;
+    font-size:36px;
+    text-shadow:0 0 20px pink;
+}
+
+/* typing */
+#typing{
+    margin-top:10px;
+    font-size:20px;
+    min-height:40px;
+    border-right:2px solid pink;
+    display:inline-block;
+    padding-right:5px;
+}
+
+/* countdown */
+#countdown{
+    margin-top:10px;
+    color:#ff99cc;
+}
+
+/* hearts */
+.heart{
+    position:absolute;
+    color:pink;
+    animation:float 6s linear infinite;
+}
+@keyframes float{
+    from{transform:translateY(100vh);}
+    to{transform:translateY(-10vh);}
+}
+
+/* final message */
+#final{
+    position:fixed;
+    bottom:20px;
+    width:100%;
+    text-align:center;
+    font-size:22px;
+    opacity:0;
+    transition:1s;
+}
+
+/* canvas */
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">اضغط هنا 🎬</div>
+
+<canvas id="bg"></canvas>
+<canvas id="fw"></canvas>
+
+<div class="container" id="main">
+    <div class="image">
+        <img src="love.jpg">
+    </div>
+
+    <h1>كل سنة وانتي قلبي ❤️</h1>
+    <div id="typing"></div>
+    <div id="countdown"></div>
+</div>
+
+<div id="final">وعد مني أفضل أحبك طول عمري ❤️</div>
+
+<audio id="music" loop>
+    <source src="song.mp3">
+</audio>
+
+<script>
+// intro
+document.getElementById("intro").onclick=()=>{
+    document.getElementById("intro").style.display="none";
+    document.getElementById("main").style.display="block";
+    document.getElementById("music").play();
+    type();
+    setTimeout(showFinal,12000);
+};
+
+// typing
+const msg="بحبك جدًا ❤️ ومفيش كلام يوصف قد ايه انتي مهمة بالنسبالي...";
+let i=0;
+function type(){
+    if(i<msg.length){
+        document.getElementById("typing").innerHTML+=msg[i];
+        i++;
+        setTimeout(type,50);
+    }
+}
+
+// countdown
+const target=new Date("May 8, 2026").getTime();
+setInterval(()=>{
+    let now=new Date().getTime();
+    let d=Math.floor((target-now)/(1000*60*60*24));
+    document.getElementById("countdown").innerHTML="فاضل "+d+" يوم 🎂";
+},1000);
+
+// final message
+function showFinal(){
+    document.getElementById("final").style.opacity=1;
+}
+
+// hearts
+setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(Math.random()*20+10)+"px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+},300);
+
+// stars bg
+const c=document.getElementById("bg");
+const ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+    stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.5});
+}
+
+function drawStars(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.fillStyle="white";
+    stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// fireworks
+const fw=document.getElementById("fw");
+const fctx=fw.getContext("2d");
+fw.width=innerWidth;fw.height=innerHeight;
+
+let parts=[];
+function fire(){
+    let x=Math.random()*fw.width;
+    let y=Math.random()*fw.height/2;
+    for(let i=0;i<100;i++){
+        parts.push({x,y,dx:(Math.random()-0.5)*6,dy:(Math.random()-0.5)*6,life:100});
+    }
+}
+setInterval(fire,1500);
+
+function animFW(){
+    fctx.fillStyle="rgba(0,0,0,0.2)";
+    fctx.fillRect(0,0,fw.width,fw.height);
+    parts.forEach((p,i)=>{
+        p.x+=p.dx;p.y+=p.dy;p.life--;
+        fctx.fillStyle=`hsl(${Math.random()*360},100%,70%)`;
+        fctx.fillRect(p.x,p.y,2,2);
+        if(p.life<=0)parts.splice(i,1);
+    });
+    requestAnimationFrame(animFW);
+}
+animFW();
+</script>
+
+</body>
+</html>
